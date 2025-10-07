@@ -1,4 +1,4 @@
-# Day 2 – LEMP Stack Setup on AWS EC2 (Amazon Linux & Ubuntu)
+# LEMP Stack Setup on AWS EC2 (Amazon Linux & Ubuntu)
 
 # Overview
 
