@@ -1,80 +1,113 @@
 # LEMP Stack Setup on AWS EC2 (Amazon Linux & Ubuntu)
 
-# Overview
+## 🧩 Overview
+The LEMP stack is a popular open-source web hosting environment that combines Linux, Nginx, MariaDB, and PHP.  
+It is a modern alternative to the LAMP stack, known for high performance, low memory usage, and asynchronous request handling.  
+This environment is widely used for scalable and production-grade web applications.
 
-The LEMP stack is a modern web hosting environment combining Linux, Nginx, MariaDB, and PHP.
-It provides high performance, low memory usage, and asynchronous request handling, making it ideal for scalable and production-grade web applications.
 
+## 🖥️ Operating Systems Used
 
-# Operating Systems Used
+### 🔹 Amazon Linux 2
+- AWS-optimized Linux distribution built for performance and security.
+- Preinstalled AWS CLI for easy management of AWS services.
+- Uses `systemd` for process and service management.
+- SELinux and firewalld supported for enhanced access control.
 
-# Amazon Linux 
-
- AWS-optimized Linux distribution built for performance and security.
- Preinstalled AWS CLI for easy AWS service management.
- Uses `systemd` for service management.
- SELinux and firewalld supported for enhanced security.
-
-# Ubuntu 22.04 LTS
-
- Reliable, lightweight, and developer-friendly distribution.
- Provides frequent package updates for Nginx, MariaDB, and PHP.
- Uses `ufw` for firewall management.
- Ideal for small to medium-scale web hosting and testing environments.
+### 🔹 Ubuntu 22.04 LTS
+- Reliable, lightweight, and developer-friendly distribution.
+- Provides frequent package updates for Nginx, MariaDB, and PHP.
+- Uses `ufw` for firewall management.
+- Ideal for small to medium-scale web hosting and testing environments.
 
 
 ## ⚙️ Installed Software Components
 
-#  1. Nginx (Engine X)
-
- Purpose: High-performance web server and reverse proxy.
- Service Name: `nginx`
- Default Ports: 80 (HTTP), 443 (HTTPS)
- Configuration Files: `/etc/nginx/nginx.conf`, `/etc/nginx/conf.d/`
- Default Web Root: `/usr/share/nginx/html/` (Amazon Linux), `/var/www/html/` (Ubuntu)
- Log Files: `/var/log/nginx/access.log`, `/var/log/nginx/error.log`
- Features: Lightweight, event-driven, supports reverse proxy and load balancing.
-
-# 2. MariaDB Server (10.5)
-
- Purpose: Relational Database Management System.
- Service Name: `mariadb`
- Default Port: 3306
- Configuration Files: `/etc/my.cnf` (Amazon Linux), `/etc/mysql/mariadb.conf.d/50-server.cnf` (Ubuntu)
- Data Directory: `/var/lib/mysql/`
- Use Case: Stores application data, user accounts, and configuration.
-
-# 3. PHP (8.x)
-
- Purpose: Server-side scripting language for dynamic applications.
- Service Name: `php-fpm`
- Integration: Nginx communicates via FastCGI (PHP-FPM).
- Socket Paths: `/run/php-fpm/www.sock` (Amazon Linux), `/run/php/php8.x-fpm.sock` (Ubuntu)
- Configuration Files: `/etc/php.ini`, `/etc/php-fpm.d/www.conf` (Amazon Linux), `/etc/php/8.x/fpm/pool.d/www.conf` (Ubuntu)
- Extensions Installed: `php-mysqlnd`, `php-gd`, `php-mbstring`, `php-curl`, `php-xml`, `php-json`
- Web Directory: `/var/www/html/`
+### 🔸 1. Nginx (Engine X)
+- Purpose: High-performance web server and reverse proxy.
+- Service Name: `nginx`
+- Default Ports:
+  - 80 (HTTP) → Used for regular website access.
+  - 443 (HTTPS) → Used for SSL/TLS-secured connections.
+- Configuration Files:
+  - Main: `/etc/nginx/nginx.conf`
+  - Site-specific: `/etc/nginx/conf.d/` or `/etc/nginx/sites-available/`
+- Default Web Root Directory:
+  - `/usr/share/nginx/html/` (Amazon Linux)
+  - `/var/www/html/` (Ubuntu)
+- Log Files:
+  - Access Log: `/var/log/nginx/access.log`
+  - Error Log: `/var/log/nginx/error.log`
+- Key Features:
+  - Lightweight event-driven architecture.
+  - Built-in reverse proxy and load-balancing capability.
+  - Handles static and dynamic content efficiently when combined with PHP-FPM.
 
 
-# Security & Network Configuration
+### 🔸 2. MariaDB Server (Version 10.5)
+- Purpose: Relational Database Management System (RDBMS) for structured data.
+- Service Name: `mariadb`
+- Default Port: `3306`
+- Configuration File:
+  - `/etc/my.cnf` (Amazon Linux)
+  - `/etc/mysql/mariadb.conf.d/50-server.cnf` (Ubuntu)
+- Data Directory: `/var/lib/mysql/`
+- Authentication: Secure password-based login with optional socket authentication.
+- Use Case: Stores application data, user accounts, and configuration details for PHP-based apps.
 
- AWS EC2 Security Group Rules: Ports 22 (SSH), 80 (HTTP), 443 (HTTPS), 3306 (internal access only)
- Firewall: Allows HTTP, HTTPS, and SSH; HTTPS enabled via SSL/TLS
+---
+
+### 🔸 3. PHP (Version 8.x)
+- Purpose: Server-side scripting language for building dynamic web applications.
+- Service Name: `php-fpm` (FastCGI Process Manager)
+- Integration: Nginx communicates with PHP via FastCGI (PHP-FPM).
+- Socket Path (Amazon Linux): `/run/php-fpm/www.sock`
+- Socket Path (Ubuntu): `/run/php/php8.x-fpm.sock`
+- Configuration Files:
+  - PHP Main Config: `/etc/php.ini` or `/etc/php/8.x/fpm/php.ini`
+  - PHP-FPM Pool Config: `/etc/php-fpm.d/www.conf` or `/etc/php/8.x/fpm/pool.d/www.conf`
+- Common PHP Extensions Installed:
+  - `php-mysqlnd` → Enables MariaDB connectivity.
+  - `php-gd` → Image manipulation.
+  - `php-mbstring` → Multi-byte string support.
+  - `php-curl` → API communication.
+  - `php-xml` → XML parsing.
+  - `php-json` → JSON data handling.
+- Web Directory for PHP Files: `/var/www/html/`
 
 
-# Performance Advantages of Nginx
+## 🔐 Security & Network Configuration
 
- Handles thousands of concurrent connections efficiently.
- Asynchronous event-driven architecture.
- Excellent for static file delivery and caching.
- Can function as reverse proxy or load balancer.
+- Inbound Security Group Rules (AWS EC2):
+  - Port 22 (SSH): For secure command-line access.
+  - Port 80 (HTTP): To serve web traffic.
+  - Port 443 (HTTPS): For encrypted access via SSL/TLS.
+  - Port 3306 (MySQL/MariaDB): Restricted to internal access or private subnets only.
 
-
-# Key Learnings
-
- Differences between LAMP (Apache) and LEMP (Nginx).
- PHP interacts with Nginx using PHP-FPM.
- Configuration directories and logs differ between Amazon Linux and Ubuntu.
- Security group rules are critical for cloud deployments.
+- Firewall (Local Server):
+  - Configured to allow HTTP, HTTPS, and SSH.
+  - HTTPS supported using Let's Encrypt SSL certificates or AWS Certificate Manager.
 
 
+## ⚡ Performance Advantages of Nginx
+- Handles thousands of concurrent connections with minimal resource usage.
+- Uses asynchronous event-driven architecture (unlike Apache’s process/thread model).
+- Excellent for static file delivery and caching.
+- Often used as a reverse proxy or load balancer in enterprise setups.
 
+
+## 🧠 Key Learnings
+- Difference between LAMP (Apache) and LEMP (Nginx) architecture.
+- How PHP interacts with Nginx using PHP-FPM instead of direct module loading.
+- Understanding configuration directories and logs in both Amazon Linux and Ubuntu.
+- Importance of security group rules for production-ready cloud environments.
+
+
+## 📡 Deployment Use Case
+This setup can host:
+- WordPress, Laravel, and custom PHP applications.
+- RESTful APIs and dashboards.
+- Scalable web services using Nginx as a load balancer and reverse proxy.
+
+- [MariaDB 10.5 Documentation](https://mariadb.com/kb/en/documentation/)
+- [PHP Official Documentation](https://www.php.net/docs.php)
